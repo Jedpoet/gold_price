@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金價計算系統</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <center>
+        <h2>轉換表</h2>
+    </center>
+    <label for="unit">選擇單位：</label>
+    <select id="unit">
+        <option value="g">公克(g)</option>
+        <option value="kg">公斤(kg)</option>
+        <option value="oz">盎司(Oz)</option>
+        <option value="tael">臺兩</option>
+        <option value="mace">臺錢</option>
+    </select>
+
+    <br>
+
+    <label for="weight">重量：</label>
+    <input type="number" id="weight" min="0" value="1">
+
+    <label for="price">單價：</label>
+    <input type="number" id="price" min="0" value="1">
+
+
+    <button onclick="calculateResult()">計算結果</button>
+
+    <h3> 市價：</h3>
+    <label for="gprice">1 克：</label>
+    <input type="number" id="gprice" min="0" value="1">
+    <label for="gprice">元</label>
+
+    <br>
+
+    <label for="oprice">1 盎司：</label>
+    <input type="number" id="oprice" min="0" value="1">
+    <label for="oprice">元</label>
+
+    <br>
+
+    <label for="mprice">1 錢：</label>
+    <input type="number" id="mprice" min="0" value="1">
+    <label for="mprice">元</label>
+
+    <div>
+    <h3>換算結果 (單價)：</h3>
+    <p id="result_g">1 克(g)： 0 元</p>
+    <p id="result_kg">1 公斤(kg)： 0 元</p>
+    <p id="result_oz">1 盎司(Oz)： 0 元</p>
+    <p id="result_tael">1 兩： 0 元</p>
+    <p id="result_mace">1 錢： 0 元</p>
+    </div>
+
+    <div>
+    <h3>輸入重量換算：</h3>
+    <p id="weight_g">克 (g)： 0</p>
+    <p id="weight_kg">公斤 (kg)： 0</p>
+    <p id="weight_oz">盎司 (Oz)： 0</p>
+    <p id="weight_tael">兩： 0</p>
+    <p id="weight_mace">錢： 0</p>
+    </div>
+
+    <script>
+        function calculateResult() {
+            var inputUnit = document.getElementById("unit").value;
+            var weight = parseFloat(document.getElementById("weight").value);
+            var price = parseFloat(document.getElementById("price").value);
+            var gprice = parseFloat(document.getElementById("gprice").value);
+            var oprice = parseFloat(document.getElementById("oprice").value);
+            var mprice = parseFloat(document.getElementById("mprice").value);
+
+            if (isNaN(weight) || isNaN(price) || weight <= 0) {
+                // Handle invalid input if necessary
+                return;
+            }
+
+            // 1. Convert input weight to a base unit (grams)
+            let weightInGrams;
+            switch (inputUnit) {
+                case "g":
+                    weightInGrams = weight;
+                    break;
+                case "kg":
+                    weightInGrams = weight * 1000;
+                    break;
+                case "oz": // Troy Ounce
+                    weightInGrams = weight * 31.1035;
+                    break;
+                case "tael": // 台兩
+                    weightInGrams = weight * 37.5;
+                    break;
+                case "mace": // 台錢
+                    weightInGrams = weight * 3.75;
+                    break;
+            }
+
+            // 2. Calculate the price per gram
+            const pricePerGram = price / weightInGrams;
+
+            // 3. Calculate the price for all other standard units from the price per gram
+            const pricePerG = pricePerGram;
+            const pricePerKg = pricePerGram * 1000;
+            const pricePerOz = pricePerGram * 31.1035; // Troy Ounce
+            const pricePerTael = pricePerGram * 37.5;   // 台兩
+            const pricePerMace = pricePerGram * 3.75;   // 台錢
+            const spreadPerG = pricePerG - gprice;
+            const spreadPerOz = pricePerOz - oprice;
+            const spreadPerMace = pricePerMace - mprice;
+
+            // 4. Calculate converted weights for display
+            const weightInKg = weightInGrams / 1000;
+            const weightInOz = weightInGrams / 31.1035;
+            const weightInTael = weightInGrams / 37.5;
+            const weightInMace = weightInGrams / 3.75;
+
+            // Update the unit price display
+            document.getElementById("result_g").innerHTML = "1 克(g)： " + pricePerG.toFixed(4) + "元 價差：" + spreadPerG.toFixed(4) + "元";
+            document.getElementById("result_kg").innerHTML = "1 公斤(kg)： " + pricePerKg.toFixed(4) + "元";
+            document.getElementById("result_oz").innerHTML = "1 盎司(Oz)： " + pricePerOz.toFixed(4) + "元 價差：" + spreadPerOz.toFixed(4) + "元";
+            document.getElementById("result_tael").innerHTML = "1 兩： " + pricePerTael.toFixed(4) + "元";
+            document.getElementById("result_mace").innerHTML = "1 錢： " + pricePerMace.toFixed(4) + "元 價差：" + spreadPerMace.toFixed(4) + "元";
+
+            // Update the converted weight display
+            document.getElementById("weight_g").innerHTML = "克 (g): " + weightInGrams.toFixed(4);
+            document.getElementById("weight_kg").innerHTML = "公斤 (kg): " + weightInKg.toFixed(4);
+            document.getElementById("weight_oz").innerHTML = "盎司 (Oz): " + weightInOz.toFixed(4);
+            document.getElementById("weight_tael").innerHTML = "兩: " + weightInTael.toFixed(4);
+            document.getElementById("weight_mace").innerHTML = "錢: " + weightInMace.toFixed(4);
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+[package]
+name = "gold_price"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+reqwest = "0.12.23"
+scraper = "0.24.0"
+tokio = { version = "1.47.1", features = ["full"]} 
+tower-http = { version = "0.5", features = ["fs"] }
+axum = { version = "0.7", features = ["macros"] }
+axum-extra = { version = "0.9", features = ["typed-header"] }
+anyhow = "1.0"
